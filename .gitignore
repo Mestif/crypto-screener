@@ -1,0 +1,22 @@
+.DS_Store
+.env
+.env.local
+app.env
+
+# Go
+bin/
+coverage.out
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+dist/
+frontend/dist/
+out/
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Docker / local data
+.data/
