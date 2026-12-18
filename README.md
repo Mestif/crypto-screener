@@ -1,35 +1,37 @@
 # CryptoWatcher
 
-Скринер фьючерсов Binance USDT-M для macOS. Следит за ценой, объёмом и волатильностью сотен контрактов в реальном времени, показывает до четырёх графиков сразу и присылает алерты, в том числе в Telegram. Работает локально, без аккаунта на бирже и без ключей API: использует только публичные данные Binance.
+**English** | [Русский](README.ru.md)
 
-![Рабочее пространство: четыре таймфрейма BTCUSDT и вотчлист](docs/screenshots/grid.png)
+A Binance USDT-M futures screener for macOS. Track price, volume, and volatility across hundreds of contracts in real time, view up to four charts at once, and receive alerts, including through Telegram. Runs locally using public Binance market data, with no exchange account or API keys required.
 
-![Страница тикера: график, открытый интерес и сведения об активе](docs/screenshots/detail.png)
+![Workspace with four BTCUSDT timeframes and a watchlist](docs/screenshots/grid.png)
 
-## Что умеет
+![Symbol detail page with a chart, open interest, and asset information](docs/screenshots/detail.png)
 
-- **Вотчлист на 700+ контрактов** с ценой, изменением за 24 часа, NATR 5/14 и объёмом. Сортировка, избранное, фильтр по объёму, поиск по тикеру.
-- **Сетка графиков** из 1, 2 или 4 окон с разными таймфреймами. Правый клик по графику или строке вотчлиста открывает большой график, Escape возвращает обратно.
-- **Живые свечи.** История и поток стартуют одновременно. Сделки обновляют текущую свечу до прихода официальной свечи Binance, а пропущенные бары восстанавливаются через REST.
-- **Рисование на графике:** линии, лучи, линейка, ценовые уровни, отмена и повтор. Рисунки сохраняются локально.
-- **Алерты** по ценовым уровням для любых тикеров, правила импульса и движения BTC/ETH, история событий, доставка в Telegram.
-- **Страница тикера:** график, полоса открытого интереса, вкладки «Обзор», «Рынок», «Контракт», «CoinGlass» и «Ссылки». Капитализация, эмиссия и сети актива подтягиваются из CoinGecko.
-- **Темы оформления**, экспорт и импорт рабочего пространства.
+## Features
 
-## Стек
+- **Watchlist with 700+ contracts**, showing price, 24-hour change, NATR 5/14, and volume. Sort, favorite, filter by volume, and search by symbol.
+- **Chart grid** with one, two, or four panels on different timeframes. Right-click a chart or watchlist row to open a large chart; press Escape to return.
+- **Live candles.** Historical loading and streaming start together. Trades update the current candle before the official Binance candle arrives, and missing bars are recovered through REST.
+- **Chart drawings:** lines, rays, a ruler, and price levels, with undo and redo. Drawings are saved locally.
+- **Alerts** for price levels on any symbol, momentum rules, and BTC/ETH moves, with event history and Telegram delivery.
+- **Symbol detail page** with a chart, an open interest strip, and Overview, Market, Contract, CoinGlass, and Links tabs. Market cap, supply, and asset network data come from CoinGecko.
+- **Themes** and workspace export/import.
 
-Next.js 15, React 19, TypeScript, Zustand, TanStack Table, [TradingView Lightweight Charts™](https://www.tradingview.com/lightweight-charts/). Нативная оболочка macOS на AppKit и WKWebView (`frontend/macos/`) запускает встроенный сервер Next.js. Рядом есть вариант оболочки на Electron.
+## Tech stack
 
-### Как устроены данные
+Next.js 15, React 19, TypeScript, Zustand, TanStack Table, and [TradingView Lightweight Charts™](https://www.tradingview.com/lightweight-charts/). A native macOS shell built with AppKit and WKWebView (`frontend/macos/`) runs an embedded Next.js server. An alternative Electron shell is also included.
 
-- Один снимок тикеров при старте, дальше общий WebSocket. SSE служит запасным каналом при обрыве, а не вторым параллельным потоком.
-- `lib/realtime/stream-manager.ts` держит одну подписку на пару «символ и интервал» и освобождает её за последним потребителем.
-- `lib/server/binance-request.ts` объединяет одинаковые запросы, ограничивает параллельность и делает паузу после ответов 429 и 418, чтобы не упереться в лимиты биржи.
-- Состояние курсора графиков раздаётся через отдельный стор, без перерисовки всего рабочего пространства.
+### Data flow
 
-## Запуск
+- An initial ticker snapshot is followed by a shared WebSocket connection. SSE is a fallback when the connection drops, rather than a second parallel stream.
+- `lib/realtime/stream-manager.ts` maintains one subscription per symbol/interval pair and releases it when the last consumer disconnects.
+- `lib/server/binance-request.ts` deduplicates identical requests, limits concurrency, and backs off after 429 and 418 responses to respect exchange rate limits.
+- Chart cursor state is distributed through a separate store without rerendering the entire workspace.
 
-Нужны macOS, Xcode Command Line Tools и Node.js 24.
+## Getting started
+
+Requires macOS, Xcode Command Line Tools, and Node.js 24.
 
 ```bash
 cd frontend
@@ -38,9 +40,9 @@ cd ..
 ./script/build_and_run.sh --run
 ```
 
-Скрипт собирает `frontend/dist/CryptoWatcher.app` с локальной ad-hoc подписью: приложение не нотаризовано и предназначено для запуска на своём Mac.
+The script builds `frontend/dist/CryptoWatcher.app` with a local ad-hoc signature. The app is not notarized and is intended to run on your own Mac.
 
-В браузере, на любой ОС:
+For browser mode on any operating system:
 
 ```bash
 cd frontend
@@ -48,40 +50,40 @@ npm ci
 npm run dev -- --port 3100
 ```
 
-и откройте http://localhost:3100.
+Open http://localhost:3100.
 
-### Необязательные ключи
+### Optional API keys
 
-Без ключей работает всё, кроме перечисленного ниже. Ключи читаются из `frontend/.env.local` при разработке или из `frontend/app.env` при сборке под macOS. Оба файла в `.gitignore`.
+Only the features listed below require keys. During development, keys are read from `frontend/.env.local`; macOS builds use `frontend/app.env`. Both files are in `.gitignore`.
 
-| Переменная | Зачем |
+| Variable | Purpose |
 |---|---|
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Доставка алертов в Telegram (можно указать и в настройках приложения) |
-| `COINGECKO_DEMO_API_KEY` | Повышенные лимиты CoinGecko для сведений об активе |
-| `FINNHUB_API_KEY` | Сведения об акциях и фондах |
-| `COINGLASS_API_KEY` | Вкладка CoinGlass: открытый интерес, ликвидации и фандинг по биржам |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram alert delivery (can also be configured in app settings) |
+| `COINGECKO_DEMO_API_KEY` | Higher CoinGecko rate limits for asset information |
+| `FINNHUB_API_KEY` | Stock and fund information |
+| `COINGLASS_API_KEY` | CoinGlass tab: open interest, liquidations, and funding across exchanges |
 
-## Проверки
+## Checks
 
-В папке `frontend`:
+From the `frontend` directory:
 
 ```bash
-npm test          # модульные тесты на node:test
+npm test          # unit tests using node:test
 npm run lint
 npx tsc --noEmit
 npm run build
 ```
 
-`scripts/verify-ui.cjs` прогоняет Playwright по локальному серверу с подменёнными API и WebSocket. `scripts/verify-binance.cjs` — ручная проверка живых данных Binance, в обычные тесты не входит.
+`scripts/verify-ui.cjs` runs Playwright against a local server with mocked API and WebSocket responses. `scripts/verify-binance.cjs` is a manual check against live Binance data and is not part of the regular test suite.
 
-## Экспериментальный бэкенд
+## Experimental backend
 
-В `backend/` (Go), `infra/` и `docker-compose.yml` лежит заготовка серверной версии с PostgreSQL, ClickHouse и Redis (план в `docs/roadmap.md`). Десктопное приложение её не использует.
+`backend/` (Go), `infra/`, and `docker-compose.yml` contain a server prototype using PostgreSQL, ClickHouse, and Redis (see [`docs/roadmap.md`](docs/roadmap.md)). The desktop app does not use it.
 
-## Ограничения
+## Limitations
 
-Алерты работают, пока приложение запущено. Это не облачный сервис, поэтому в спящем режиме Mac уведомления не гарантированы. POC на графике — приближение по OHLCV, а не настоящий профиль объёма.
+Alerts work while the app is running. This is a local app, so notifications are not guaranteed when the Mac is asleep. Chart POC is an OHLCV-based approximation, not a true volume profile.
 
-## Лицензия
+## License
 
-Код распространяется по лицензии [MIT](LICENSE). Графики построены на TradingView Lightweight Charts™, Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/ (Apache 2.0).
+The code is available under the [MIT license](LICENSE). Charts use TradingView Lightweight Charts™, Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/ (Apache 2.0).
